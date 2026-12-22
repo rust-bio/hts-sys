@@ -29,7 +29,7 @@ pixi run test
 ## Updating prebuilt bindings
 
 When updating the htslib submodule or modifying `wrapper.h`, the prebuilt binding files need to be regenerated.
-The **Update prebuilt bindings** workflow regenerates both binding platform files and creates or updates a pull request targeting the branch selected when manually dispatching the workflow. No pull request is created if the bindings are already up to date.
+The [Update prebuilt bindings](https://github.com/rust-bio/hts-sys/actions/workflows/update-prebuilt-bindings.yml) workflow can regenerate both binding platform files and commit them to the branch selected when manually dispatching the workflow.
 
 ### Local testing of binding update
 
