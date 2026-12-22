@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/rust-bio/hts-sys/compare/v2.2.1...v2.3.0) (2026-12-22)
+
+
+### Features
+
+* update htslib to 1.25 ([#37](https://github.com/rust-bio/hts-sys/issues/37)) ([2d7b631](https://github.com/rust-bio/hts-sys/commit/2d7b631f4016bd04bf372914629bd0c4d29e80e4))
+
 ## [2.2.1](https://github.com/rust-bio/hts-sys/compare/v2.2.0...v2.2.1) (2026-07-13)
 
 
