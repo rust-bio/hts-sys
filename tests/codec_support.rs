@@ -73,9 +73,9 @@ fn xz_compress(data: &[u8]) -> Vec<u8> {
     let mut out = vec![0u8; data.len() + 1024];
     let mut out_pos = 0;
     let result = unsafe {
-        lzma_sys::lzma_easy_buffer_encode(
+        liblzma_sys::lzma_easy_buffer_encode(
             6,
-            lzma_sys::LZMA_CHECK_CRC32,
+            liblzma_sys::LZMA_CHECK_CRC32,
             std::ptr::null(),
             data.as_ptr(),
             data.len(),
@@ -84,7 +84,7 @@ fn xz_compress(data: &[u8]) -> Vec<u8> {
             out.len(),
         )
     };
-    assert_eq!(result, lzma_sys::LZMA_OK);
+    assert_eq!(result, liblzma_sys::LZMA_OK);
     out.truncate(out_pos);
     out
 }
