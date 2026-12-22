@@ -1,4 +1,4 @@
-name: Update prebuilt bindings
+name: Generate bindings
 
 on:
   workflow_dispatch:
