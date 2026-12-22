@@ -30,6 +30,7 @@ pixi run test
 
 When updating the htslib submodule or modifying `wrapper.h`, the prebuilt binding files need to be regenerated.
 The **Update prebuilt bindings** workflow regenerates both binding platform files and creates or updates a pull request targeting the branch selected when manually dispatching the workflow. No pull request is created if the bindings are already up to date.
+On pull requests, the workflow checks that bindings can be generated for both platforms without creating another pull request.
 
 ### Local testing of binding update
 

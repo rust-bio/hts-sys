@@ -2,6 +2,7 @@ name: Update prebuilt bindings
 
 on:
   workflow_dispatch:
+  pull_request:
 
 permissions:
   contents: read
@@ -72,8 +73,9 @@ jobs:
           path: ${{ matrix.output }}
           if-no-files-found: error
 
-  commit:
+  create-pr:
     name: Create bindings pull request
+    if: github.event_name == 'workflow_dispatch'
     needs: generate
     runs-on: ubuntu-latest
     permissions:
