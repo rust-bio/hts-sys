@@ -1,0 +1,110 @@
+name: Generate bindings
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-prebuilt-bindings-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate ${{ matrix.platform }} bindings
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-latest
+            output: linux_prebuilt_bindings.rs
+          - platform: macos
+            runner: macos-latest
+            output: osx_prebuilt_bindings.rs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Install libclang
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libclang-dev
+          libclang="$(find /usr/lib -name libclang.so -print -quit)"
+          test -n "$libclang"
+          libclang_dir="$(dirname "$libclang")"
+          echo "LIBCLANG_PATH=$libclang_dir" >> "$GITHUB_ENV"
+
+      - name: Install libclang
+        if: matrix.platform == 'macos'
+        run: |
+          brew install llvm
+          echo "LIBCLANG_PATH=$(brew --prefix llvm)/lib" >> "$GITHUB_ENV"
+
+      - name: Generate bindings
+        env:
+          CARGO_TARGET_DIR: target/bindgen
+        run: |
+          cargo build --no-default-features --features bindgen
+          binding_file="$(python3 -c '
+          from pathlib import Path
+          import sys
+
+          files = list(Path(sys.argv[1]).glob("**/out/bindings.rs"))
+          if len(files) != 1:
+              raise SystemExit(f"expected one bindings.rs, found {len(files)}")
+          print(files[0])
+          ' "$CARGO_TARGET_DIR")"
+          rustfmt --edition 2021 "$binding_file"
+          cp "$binding_file" "${{ matrix.output }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}-bindings
+          path: ${{ matrix.output }}
+          if-no-files-found: error
+
+  create-pr:
+    name: Create bindings pull request
+    if: github.event_name == 'workflow_dispatch'
+    needs: generate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-bindings'
+          path: generated-bindings
+          merge-multiple: true
+
+      - name: Update bindings
+        run: |
+          cp generated-bindings/linux_prebuilt_bindings.rs .
+          cp generated-bindings/osx_prebuilt_bindings.rs .
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          add-paths: |
+            linux_prebuilt_bindings.rs
+            osx_prebuilt_bindings.rs
+          branch: update-prebuilt-bindings/${{ github.ref_name }}
+          base: ${{ github.ref_name }}
+          commit-message: "Update prebuilt bindings"
+          title: "chore: update prebuilt bindings"
+          body: "Regenerate the Linux and macOS prebuilt bindings."
